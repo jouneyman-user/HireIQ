@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { ResumeList } from './components/ResumeList'
 import { ResumeUpload } from './components/ResumeUpload'
 import { JobRoleForm, JobRoleData } from './components/JobRoleForm'
+import { QuestionDisplay } from './components/QuestionDisplay'
+import { QuestionSkeleton } from './components/QuestionSkeleton'
+import type { Question } from './components/QuestionCard'
 
 type Resume = {
   id: number
@@ -13,12 +16,12 @@ type Resume = {
 }
 
 type GenerateResult = {
-  message: string
-  resume_id: number
-  job_title: string
-  seniority_level: string
-  key_skills: string[]
+  technical: Question[]
+  behavioural: Question[]
+  culture_fit: Question[]
 }
+
+const BAD_GATEWAY_MESSAGE = 'Question generation is temporarily unavailable. Please try again.'
 
 function App() {
   const [resumes, setResumes] = useState<Resume[]>([])
@@ -55,6 +58,7 @@ function App() {
           key_skills: roleData.keySkills,
         }),
       })
+      if (res.status === 502) throw new Error(BAD_GATEWAY_MESSAGE)
       const data = await res.json()
       if (!res.ok) throw new Error(data.detail ?? `HTTP ${res.status}`)
       setGenerateResult(data as GenerateResult)
@@ -77,7 +81,8 @@ function App() {
         </p>
       )}
       {generateError && <p style={{ color: 'red' }}>{generateError}</p>}
-      {generateResult && <p style={{ color: 'green' }}>{generateResult.message}</p>}
+      {generating && <QuestionSkeleton />}
+      {generateResult && !generating && <QuestionDisplay questions={generateResult} />}
       <h2>Uploaded Resumes</h2>
       <ResumeList resumes={resumes} />
     </div>
