@@ -83,7 +83,7 @@ def test_upload_rejects_invalid_type():
 
 def test_upload_txt_stores_extracted_text():
     """POST /resumes/ with a .txt file should persist its contents as extracted text."""
-    txt = io.BytesIO("Jane Doe\nPython Engineer".encode("utf-8"))
+    txt = io.BytesIO("Jane Doe\nPython Engineer".encode("latin-1"))
     response = client.post(
         "/resumes/",
         data={"candidate_name": "Dan", "candidate_email": "dan@test.com"},
