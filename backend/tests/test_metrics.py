@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.database import Base, engine
+from app.database import Base, SessionLocal, engine
 from app.main import app
 from app.models.application import Application
 from app.models.candidate import Candidate
@@ -13,6 +13,7 @@ from app.models.interview import Interview
 from app.models.job_opening import JobOpening
 from app.models.scorecard import Scorecard
 from app.models.stage_change import StageChange
+from app.routers import metrics as metrics_module
 
 client = TestClient(app)
 
@@ -53,14 +54,14 @@ def _seed_fixture(db: Session, now: datetime) -> None:
             candidate_id=1,
             job_id=1,
             stage="applied",
-            created_at=datetime(2026, 12, 1, 0, 0),
+            created_at=datetime(2026, 11, 30, 0, 0),
         ),
         Application(
             id=2,
             candidate_id=2,
             job_id=1,
             stage="screening",
-            created_at=datetime(2026, 11, 30, 0, 0),
+            created_at=datetime(2026, 12, 1, 0, 0),
         ),
         Application(
             id=3,
@@ -193,3 +194,103 @@ def test_empty_db_returns_zeros():
         "avg_days_per_stage": [],
         "average_score_per_job": [],
     }
+
+def _seed_and_override_now() -> None:
+    """Seed the fixture through SessionLocal and freeze the endpoint clock."""
+    db = SessionLocal()
+    _seed_fixture(db, FIXTURE_NOW)
+    db.close()
+    app.dependency_overrides[metrics_module._now] = lambda: FIXTURE_NOW
+
+
+def test_overview_matches_fixture_values():
+    """Happy path: every field equals the hand-computed fixture answer."""
+    _seed_and_override_now()
+    data = client.get("/metrics/overview").json()
+    assert data == {
+        "open_jobs_count": 1,
+        "active_candidates_count": 4,
+        "interviews_this_week": 1,
+        "offer_acceptance_rate": 0.5,
+        "stages": [
+            {"stage": "applied", "count": 1},
+            {"stage": "screening", "count": 1},
+            {"stage": "interview", "count": 1},
+            {"stage": "offer", "count": 1},
+            {"stage": "hired", "count": 1},
+            {"stage": "rejected", "count": 1},
+        ],
+        "avg_days_per_stage": [
+            {"stage": "screening", "avg_days": 1.0},
+            {"stage": "interview", "avg_days": 3.0},
+            {"stage": "offer", "avg_days": 2.5},
+            {"stage": "hired", "avg_days": 2.5},
+            {"stage": "rejected", "avg_days": 1.0},
+        ],
+        "average_score_per_job": [
+            {"job_id": 1, "job_title": "Senior Engineer", "candidates": 5, "avg_score": 4.0},
+            {"job_id": 2, "job_title": "Data Analyst", "candidates": 1, "avg_score": None},
+        ],
+    }
+
+
+def test_job_id_int_filter():
+    """job_id=1 scopes stages, acceptance and the score row to job A only."""
+    _seed_and_override_now()
+    data = client.get("/metrics/overview", params={"job_id": "1"}).json()
+    assert sum(s["count"] for s in data["stages"]) == 5
+    assert data["offer_acceptance_rate"] == 0.5
+    assert data["average_score_per_job"] == [
+        {"job_id": 1, "job_title": "Senior Engineer", "candidates": 5, "avg_score": 4.0},
+    ]
+
+
+def test_job_id_accepts_title_string():
+    """The #115 UI sends job titles: job_id='Senior Engineer' equals job_id=1."""
+    _seed_and_override_now()
+    data_title = client.get("/metrics/overview", params={"job_id": "Senior Engineer"}).json()
+    data_id = client.get("/metrics/overview", params={"job_id": "1"}).json()
+    assert data_title == data_id
+
+
+def test_unknown_job_returns_404():
+    """Unknown int id and unknown title both 404 with structured detail."""
+    _seed_and_override_now()
+    response = client.get("/metrics/overview", params={"job_id": "999"})
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Job not found."
+    response = client.get("/metrics/overview", params={"job_id": "Nonsense Role"})
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Job not found."
+
+
+def test_from_to_filter_bounds_avg_days():
+    """Only stage transitions with changed_at inside [from 00:00, to 24:00) count."""
+    _seed_and_override_now()
+    data = client.get(
+        "/metrics/overview", params={"from": "2026-12-05", "to": "2026-12-08"}
+    ).json()
+    assert data["avg_days_per_stage"] == [
+        {"stage": "interview", "avg_days": 3.0},
+        {"stage": "offer", "avg_days": 2.5},
+        {"stage": "hired", "avg_days": 2.5},
+        {"stage": "rejected", "avg_days": 1.0},
+    ]
+
+
+def test_from_only_filter():
+    """from without to is a valid half-open window."""
+    _seed_and_override_now()
+    data = client.get("/metrics/overview", params={"from": "2026-12-07"}).json()
+    assert data["avg_days_per_stage"] == [
+        {"stage": "offer", "avg_days": 2.0},
+        {"stage": "hired", "avg_days": 2.5},
+    ]
+
+
+def test_invalid_date_returns_422():
+    """from=not-a-date is FastAPI's standard validation error."""
+    response = client.get("/metrics/overview", params={"from": "not-a-date"})
+    assert response.status_code == 422
+
+
