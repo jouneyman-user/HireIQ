@@ -146,13 +146,13 @@ Expected: FAIL — 404 (route does not exist).
 
 - Jobs: **A** `Senior Engineer` status `open`; **B** `Data Analyst` status `closed` → `open_jobs_count = 1`.
 - Candidates 1–6; applications: a1 `applied`, a2 `screening`, a3 `interview`, a4 `hired`, a5 `rejected` (Job B, `rejection_reason="No fit"`), a6 `offer`. All Job A except a5 → `active_candidates_count = 4` (a1–a4, a6; a5 terminal), `stages = [applied:1, screening:1, interview:1, offer:1, hired:1, rejected:1]`, per-job candidate counts A=5, B=1.
-- Application `created_at`: a1 12-01T00:00, a2 11-30T00:00, a3 12-02T00:00, a4 12-03T00:00, a5 12-04T00:00, a6 12-05T00:00.
+- Application `created_at`: a1 11-30T00:00, a2 12-01T00:00, a3 12-02T00:00, a4 12-03T00:00, a5 12-04T00:00, a6 12-05T00:00.
 - Stage changes (`changed_at`). Canonical rule: for each `StageChange`, days =
   `changed_at − (previous StageChange.changed_at of the same application, or
   Application.created_at if none)`; group by `to_stage` and average. So "days in stage X"
   = time the application spent in the stage it moved **into**:
-  - a1 → screening @ 12-02T00:00: 12-02 − created 12-01 = 1.0
-  - a2 → screening @ 12-01T00:00: 12-01 − created 11-30 = 2.0; → interview @ 12-04T00:00:
+  - a1 → screening @ 12-02T00:00: 12-02 − created 11-30 = 2.0
+  - a2 → screening @ 12-01T00:00: 12-01 − created 12-01 = 0.0; → interview @ 12-04T00:00:
     12-04 − 12-01 = 3.0
   - a3 → interview @ 12-05T00:00: 12-05 − created 12-02 = 3.0
   - a4 → offer @ 12-06T00:00: 12-06 − created 12-03 = 3.0; → hired @ 12-08T12:00:
@@ -160,12 +160,12 @@ Expected: FAIL — 404 (route does not exist).
   - a5 → rejected @ 12-05T00:00: 12-05 − created 12-04 = 1.0
   - a6 → offer @ 12-07T00:00: 12-07 − created 12-05 = 2.0
   → unfiltered `avg_days_per_stage` (STAGES order, no `applied` row — nothing ever moved
-  INTO applied) = `[{screening, 1.5}, {interview, 3.0}, {offer, 2.5}, {hired, 2.5},
-  {rejected, 1.0}]` (screening = (1.0+2.0)/2; interview = (3.0+3.0)/2; offer = (3.0+2.0)/2).
+  INTO applied) = `[{screening, 1.0}, {interview, 3.0}, {offer, 2.5}, {hired, 2.5},
+  {rejected, 1.0}]` (screening = (2.0+0.0)/2; interview = (3.0+3.0)/2; offer = (3.0+2.0)/2).
 - Interviews: i1 (a3) `scheduled_at` = Monday-of-week + 12h (counts); i2 (a2) = week start − 1 day (outside); i3 (a3) status `cancelled`, = week start + 2 days (inside window but cancelled → excluded) → `interviews_this_week = 1`.
 - Scorecards: two submitted (`submitted_at` set) on i1, ratings `[{"category": "technical", "index": 0, "score": 4, "notes": ""}]` and `[{"category": "technical", "index": 0, "score": 3, "notes": ""}, {"category": "behavioural", "index": 0, "score": 5, "notes": ""}]` → per-card means 4.0 and 4.0 → Job A `avg_score = 4.0`, Job B `avg_score = None` (Review Focus #4).
 - Offer acceptance: ever-in-offer = {a4, a6} (via `stage_changes.to_stage == "offer"`), currently hired among them = {a4} → `offer_acceptance_rate = 0.5`.
-- `avg_days_per_stage` summary (STAGES order; no `applied` row — nothing moves INTO applied): `[{screening, 1.5}, {interview, 3.0}, {offer, 2.5}, {hired, 2.5}, {rejected, 1.0}]`.
+- `avg_days_per_stage` summary (STAGES order; no `applied` row — nothing moves INTO applied): `[{screening, 1.0}, {interview, 3.0}, {offer, 2.5}, {hired, 2.5}, {rejected, 1.0}]`.
 
 The empty-DB test seeds nothing. No endpoint value assertions yet — Task 3 adds them.
 
@@ -215,7 +215,7 @@ def test_overview_matches_fixture_values():
         {"stage": "hired", "count": 1}, {"stage": "rejected", "count": 1},
     ]
     assert data["avg_days_per_stage"] == [
-        {"stage": "screening", "avg_days": 1.5},
+        {"stage": "screening", "avg_days": 1.0},
         {"stage": "interview", "avg_days": 3.0},
         {"stage": "offer", "avg_days": 2.5},
         {"stage": "hired", "avg_days": 2.5},
