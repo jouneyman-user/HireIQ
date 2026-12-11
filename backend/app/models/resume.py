@@ -16,4 +16,4 @@ class Resume(Base):
     content_type = Column(String(100), nullable=False)
     file_size_bytes = Column(Integer, nullable=False)
     uploaded_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-tracted_text = Column(Text, nullable=True)  # plain text from PDF/TXT (#40)
+    extracted_text = Column(Text, nullable=True)  # plain text from PDF/TXT (#40)
