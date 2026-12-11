@@ -1,0 +1,1 @@
+docs: spec and implementation plan for #115 Dashboard page — KPI tiles, stage funnel and filters
