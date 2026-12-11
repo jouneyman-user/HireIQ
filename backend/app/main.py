@@ -1,6 +1,15 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.models import resume  # noqa: F401 — registers Resume with Base
+
+from app.models import (  # noqa: F401 — registers models with Base
+    application,
+    candidate,
+    interview,
+    job_opening,
+    resume,
+    scorecard,
+    stage_change,
+)
 from app.routers import generate, health, resumes
 
 app = FastAPI(title="HireIQ API", version="0.1.0")
