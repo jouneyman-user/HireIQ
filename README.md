@@ -232,7 +232,7 @@ Read-only hiring dashboard metrics (epic #64). All query parameters are optional
 
 | Param | Type | Description |
 |-------|------|-------------|
-| `job_id` | `string` | Filter to one job, given either as an integer ID or an exact job title. Unknown job → `404`. |
+| `job_id` | `string` | Filter to one job, given either as an exact job title or an integer ID. Titles are matched first, so an all-digit title (e.g. `"2026"`) is never mistaken for an integer ID; the ID lookup is only a fallback when no title matches. Unknown job → `404`. |
 | `from` | `date` | Only count stage transitions from this date (inclusive, `YYYY-MM-DD`). |
 | `to` | `date` | Only count stage transitions up to and including this date (inclusive, `YYYY-MM-DD`). |
 
