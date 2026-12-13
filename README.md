@@ -424,4 +424,3 @@ Complete the author checklist in [`CODE_REVIEW.md`](./CODE_REVIEW.md) before req
 ---
 
 *HireIQ — Milestone 2 · 2026*
- 2 · 2026*
