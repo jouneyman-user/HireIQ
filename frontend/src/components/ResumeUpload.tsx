@@ -15,6 +15,7 @@ type UploadState = 'idle' | 'uploading' | 'success' | 'error'
 const ACCEPTED = [
   'application/pdf',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'text/plain',
 ]
 
 export function ResumeUpload({ onUploaded }: { onUploaded: (r: Resume) => void }) {
@@ -28,7 +29,7 @@ export function ResumeUpload({ onUploaded }: { onUploaded: (r: Resume) => void }
 
   const handleFile = (f: File) => {
     if (!ACCEPTED.includes(f.type)) {
-      setError('Only PDF and DOCX files are accepted.')
+      setError('Only PDF, DOCX and TXT files are accepted.')
       return
     }
     if (f.size > 10 * 1024 * 1024) {
@@ -108,11 +109,11 @@ export function ResumeUpload({ onUploaded }: { onUploaded: (r: Resume) => void }
           marginBottom: 8,
         }}
       >
-        {file ? file.name : 'Drop PDF or DOCX here, or click to browse'}
+        {file ? file.name : 'Drop PDF, DOCX or TXT here, or click to browse'}
         <input
           ref={inputRef}
           type="file"
-          accept=".pdf,.docx"
+          accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
           style={{ display: 'none' }}
           onChange={(e) => {
             if (e.target.files?.[0]) handleFile(e.target.files[0])
