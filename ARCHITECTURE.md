@@ -29,6 +29,7 @@ The Vite dev server proxies all `/api/*` requests to the FastAPI backend, so the
 | Frontend framework | React | 18 | Bootstrapped via Vite |
 | Language | TypeScript | ≥ 5.x | `react-ts` Vite template |
 | Build tool | Vite | Latest | Dev server + proxy at port 5173 |
+| PDF text extraction | pdfplumber | ≥ 0.11.0 | Extracts plain text from uploaded PDFs (#40) |
 | Workflow | GNU Make | Any | `install`, `dev`, `migrate`, `lint` |
 
 > **M2 scope:** No external cloud services, no message queues, no auth service. Local filesystem storage only (`backend/uploads/resumes/`).
@@ -165,7 +166,7 @@ flowchart TD
 
 | Model | Table | Key fields | Purpose |
 |-------|-------|-----------|---------|
-| `Resume` | `resumes` | `id`, `candidate_name`, `candidate_email`, `stored_filename`, `uploaded_at` | Tracks metadata for each uploaded resume file |
+| `Resume` | `resumes` | `id`, `candidate_name`, `candidate_email`, `stored_filename`, `uploaded_at`, `extracted_text` | Tracks metadata for each uploaded resume file, plus extracted plain text for PDF/TXT uploads (never exposed by the API — only `text_length`) |
 
 ### Client state
 
@@ -300,6 +301,11 @@ No `.claude/` directory is present at M1. The following conventions apply when A
 - MCP server configuration goes in `.mcp.json`
 
 See [`AGENTS.md`](./AGENTS.md) for the AI agent onboarding guide.
+
+---
+
+*Last updated: 2026-05-14 — M2 resume upload.*
+) for the AI agent onboarding guide.
 
 ---
 
