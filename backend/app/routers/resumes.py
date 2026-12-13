@@ -41,6 +41,8 @@ async def upload_resume(
         raise HTTPException(status_code=415, detail="Only PDF and DOCX files are accepted.")
 
     contents = await file.read()
+    if len(contents) == 0:
+        raise HTTPException(status_code=422, detail="The file is empty.")
     if len(contents) > MAX_FILE_BYTES:
         raise HTTPException(status_code=413, detail="File exceeds 10 MB limit.")
 
