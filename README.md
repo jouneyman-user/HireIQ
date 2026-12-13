@@ -162,7 +162,7 @@ curl http://localhost:8000/health
 
 ### `POST /resumes/`
 
-Upload a candidate resume (PDF or DOCX, ≤ 10 MB). Stores the file and persists metadata to SQLite.
+Upload a candidate resume (PDF or DOCX, ≤ 10 MB, non-empty). Stores the file and persists metadata to SQLite.
 
 **Request** — `multipart/form-data`
 
@@ -424,3 +424,4 @@ Complete the author checklist in [`CODE_REVIEW.md`](./CODE_REVIEW.md) before req
 ---
 
 *HireIQ — Milestone 2 · 2026*
+ 2 · 2026*
