@@ -1,14 +1,17 @@
 """Tests for the /resumes endpoints."""
 import io
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 import app.routers.resumes as resumes_module
-from app.database import Base, engine
+from app.database import Base, SessionLocal, engine
 from app.main import app
+from app.models.resume import Resume
 
 client = TestClient(app)
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 @pytest.fixture(autouse=True)
@@ -33,6 +36,10 @@ def _docx_file():
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         ),
     )
+
+
+def _txt_file():
+    return ("file", ("resume.txt", io.BytesIO(b"Jane Doe\nPython Engineer"), "text/plain"))
 
 
 def test_upload_returns_201():
@@ -64,14 +71,78 @@ def test_upload_returns_resume_metadata():
 
 
 def test_upload_rejects_invalid_type():
-    """POST /resumes/ with a non-PDF/DOCX file should return HTTP 415."""
-    bad_file = ("file", ("test.txt", io.BytesIO(b"hello"), "text/plain"))
+    """POST /resumes/ with a non-PDF/DOCX/TXT file should return HTTP 415."""
+    bad_file = ("file", ("test.png", io.BytesIO(b"\x89PNG fake"), "image/png"))
     response = client.post(
         "/resumes/",
         data={"candidate_name": "Bob", "candidate_email": "bob@test.com"},
         files=[bad_file],
     )
     assert response.status_code == 415
+
+
+def test_upload_txt_stores_extracted_text():
+    """POST /resumes/ with a .txt file should persist its contents as extracted text."""
+    txt = io.BytesIO("Jane Doe\nPython Engineer".encode("latin-1"))
+    response = client.post(
+        "/resumes/",
+        data={"candidate_name": "Dan", "candidate_email": "dan@test.com"},
+        files=[("file", ("resume.txt", txt, "text/plain"))],
+    )
+    assert response.status_code == 201
+    data = response.json()
+    assert "extracted_text" not in data
+    assert data["text_length"] == len("Jane Doe\nPython Engineer")
+    # Text is actually persisted in the database
+    stored = client.get(f"/resumes/{data['id']}")
+    assert stored.status_code == 200
+    with SessionLocal() as db:
+        resume = db.query(Resume).filter(Resume.id == data["id"]).first()
+        assert resume.extracted_text == "Jane Doe\nPython Engineer"
+
+
+def test_upload_scanned_pdf_returns_201_with_extraction_warning():
+    """A valid but text-less PDF should still upload with an extraction_warning."""
+    empty_pdf = (FIXTURES / "resume_empty.pdf").read_bytes()
+    response = client.post(
+        "/resumes/",
+        data={"candidate_name": "Eve", "candidate_email": "eve@test.com"},
+        files=[("file", ("scan.pdf", io.BytesIO(empty_pdf), "application/pdf"))],
+    )
+    assert response.status_code == 201
+    data = response.json()
+    assert "extraction_warning" in data
+    assert data["text_length"] == 0
+    with SessionLocal() as db:
+        resume = db.query(Resume).filter(Resume.id == data["id"]).first()
+        assert resume.extracted_text is None
+
+
+def test_upload_corrupt_pdf_returns_201_with_extraction_warning():
+    """Corrupt bytes claiming to be a PDF should not crash the endpoint."""
+    response = client.post(
+        "/resumes/",
+        data={"candidate_name": "Frank", "candidate_email": "frank@test.com"},
+        files=[_pdf_file()],
+    )
+    assert response.status_code == 201
+    data = response.json()
+    assert "extraction_warning" in data
+    assert data["text_length"] == 0
+
+
+def test_list_responses_include_text_length_and_no_extracted_text():
+    """GET /resumes/ should expose text_length, never the full extracted text."""
+    client.post(
+        "/resumes/",
+        data={"candidate_name": "Gina", "candidate_email": "gina@test.com"},
+        files=[_txt_file()],
+    )
+    response = client.get("/resumes/")
+    assert response.status_code == 200
+    entry = next(r for r in response.json() if r["candidate_name"] == "Gina")
+    assert "extracted_text" not in entry
+    assert entry["text_length"] > 0
 
 
 def test_upload_rejects_large_file():
