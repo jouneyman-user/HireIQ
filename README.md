@@ -224,6 +224,62 @@ curl http://localhost:8000/resumes/1
 
 ---
 
+### `GET /metrics/overview`
+
+Read-only hiring dashboard metrics (epic #64). All query parameters are optional.
+
+**Request**
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `job_id` | `string` | Filter to one job, given either as an integer ID or an exact job title. Unknown job → `404`. |
+| `from` | `date` | Only count stage transitions from this date (inclusive, `YYYY-MM-DD`). |
+| `to` | `date` | Only count stage transitions up to and including this date (inclusive, `YYYY-MM-DD`). |
+
+**Response** — HTTP 200
+
+```json
+{
+  "open_jobs_count": 1,
+  "active_candidates_count": 4,
+  "interviews_this_week": 1,
+  "offer_acceptance_rate": 0.5,
+  "stages": [
+    { "stage": "applied", "count": 1 },
+    { "stage": "screening", "count": 1 }
+  ],
+  "avg_days_per_stage": [
+    { "stage": "screening", "avg_days": 1.0 }
+  ],
+  "average_score_per_job": [
+    { "job_id": 1, "job_title": "Senior Engineer", "candidates": 5, "avg_score": 4.0 }
+  ]
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `open_jobs_count` | `integer` | Jobs with status `"open"` (not affected by `from`/`to`) |
+| `active_candidates_count` | `integer` | Distinct candidates with an application in an active stage (`applied`, `screening`, `interview`, `offer`) |
+| `interviews_this_week` | `integer` | Interviews scheduled for the current Monday–Sunday week (UTC), excluding `cancelled` ones (not affected by `from`/`to`) |
+| `offer_acceptance_rate` | `number \| null` | Fraction (0–1, 3 decimals) of applications that ever reached the `offer` stage and are now `hired`; `null` when no application has ever reached `offer` |
+| `stages` | `array` | Application counts per stage, in pipeline order `applied → screening → interview → offer → hired → rejected` (stages with no applications omitted) |
+| `avg_days_per_stage` | `array` | Average days spent in each destination stage (2 decimals), computed from stage-change history within the `from`/`to` window |
+| `average_score_per_job` | `array` | Per job (id order): application count and mean submitted scorecard score (2 decimals, `null` when the job has no submitted scorecards) |
+
+**Error responses:** `404` unknown `job_id` (id or title) · `422` invalid `from`/`to` date
+
+An empty database returns HTTP 200 with `0` counts, `offer_acceptance_rate: null` and empty lists.
+
+**Example:**
+
+```bash
+curl "http://localhost:8000/metrics/overview"
+curl "http://localhost:8000/metrics/overview?job_id=Senior%20Engineer&from=2026-12-01&to=2026-12-31"
+```
+
+---
+
 ## Project Structure
 
 ```
@@ -236,14 +292,16 @@ HireIQ/
 │   │   │   └── resume.py       # Resume SQLAlchemy model
 │   │   └── routers/
 │   │       ├── health.py       # GET /health
-│   │       └── resumes.py      # POST/GET /resumes/ + GET /resumes/{id}
+│   │       ├── resumes.py      # POST/GET /resumes/ + GET /resumes/{id}
+│   │       └── metrics.py      # GET /metrics/overview
 │   ├── migrations/
 │   │   └── init_db.py          # Idempotent DB initialisation + creates uploads/
 │   ├── uploads/                # Gitignored — created automatically by `make migrate`
 │   │   └── resumes/            # UUID-named PDF/DOCX files
 │   ├── tests/
 │   │   ├── test_health.py
-│   │   └── test_resumes.py
+│   │   ├── test_resumes.py
+│   │   └── test_metrics.py
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/                   # React + TypeScript + Vite

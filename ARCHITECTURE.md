@@ -49,7 +49,8 @@ HireIQ/
 │   │   │   └── resume.py       # Resume SQLAlchemy model (M2)
 │   │   └── routers/            # Route handlers — one file per feature domain
 │   │       ├── health.py       # GET /health → {"status":"ok","timestamp":"<ISO-8601>"}
-│   │       └── resumes.py      # POST /resumes/, GET /resumes/, GET /resumes/{id} (M2)
+│   │       ├── resumes.py      # POST /resumes/, GET /resumes/, GET /resumes/{id} (M2)
+│   │       └── metrics.py      # GET /metrics/overview — read-only dashboard metrics (#114)
 │   ├── migrations/             # Idempotent database migration scripts
 │   │   └── init_db.py          # Base.metadata.create_all(engine) + makedirs uploads/ — safe to re-run
 │   ├── uploads/                # Gitignored; created by migration
@@ -57,7 +58,8 @@ HireIQ/
 │   ├── tests/                  # Pytest test suite
 │   │   ├── __init__.py
 │   │   ├── test_health.py      # Tests for /health (M1)
-│   │   └── test_resumes.py     # Tests for /resumes/ endpoints (M2)
+│   │   ├── test_resumes.py     # Tests for /resumes/ endpoints (M2)
+│   │   └── test_metrics.py     # Tests for /metrics/overview (#114)
 │   ├── requirements.txt        # Python runtime dependencies (pinned with >=)
 │   └── .env.example            # Documents all env vars; committed to repo; never secrets
 │
