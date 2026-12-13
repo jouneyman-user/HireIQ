@@ -3,6 +3,7 @@
 ## Week of 2026-12-13 (2026-12-06 to 2026-12-13)
 
 ### Added
+- Resume text extraction: uploads of PDF and TXT resumes now have their plain text extracted and stored with the record, and every resumes API response reports `text_length` (never the full text). Scanned, empty or corrupt files still upload successfully (201) with an `extraction_warning` in the response; TXT (`text/plain`) is now an accepted upload type. `make migrate` adds the new column to existing databases safely. (#118)
 - A dashboard page that shows hiring health at a glance: summary tiles for open jobs, active candidates, interviews this week and offer acceptance rate, a stage-funnel chart, and a jobs table, with filters to narrow results by job and date range. (#116)
 - Hiring metrics behind the dashboard: a new read-only metrics overview covering open jobs, active candidates, per-stage counts, interviews this week, average days per stage, offer acceptance rate and average score per job. (#117)
 

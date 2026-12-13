@@ -204,7 +204,7 @@ curl -F "candidate_name=Alice Smith" \
 
 List all uploaded resumes, ordered newest-first.
 
-**Response** — HTTP 200 — array of Resume objects (same shape as `POST /resumes/` response)
+**Response** — HTTP 200 — array of Resume objects (same shape as the `POST /resumes/` response, without `extraction_warning`)
 
 ```bash
 curl http://localhost:8000/resumes/
@@ -416,6 +416,15 @@ Complete the author checklist in [`CODE_REVIEW.md`](./CODE_REVIEW.md) before req
 ## Milestone Status
 
 | Milestone | Description | Status |
+|-----------|-------------|--------|
+| **M1** | Foundation scaffold — FastAPI + SQLite + React monorepo | ✅ Complete |
+| **M2** | Resume upload — PDF/DOCX upload, local storage, metadata list | ✅ Complete |
+| M3+ | Authentication, AI parsing, production infra, Alembic migrations, CI/CD | Planned |
+
+---
+
+*HireIQ — Milestone 2 · 2026*
+e | Description | Status |
 |-----------|-------------|--------|
 | **M1** | Foundation scaffold — FastAPI + SQLite + React monorepo | ✅ Complete |
 | **M2** | Resume upload — PDF/DOCX upload, local storage, metadata list | ✅ Complete |
