@@ -46,11 +46,16 @@ def _week_window(now: datetime) -> tuple[datetime, datetime]:
 
 
 def _resolve_job(db: Session, job_id: str) -> JobOpening:
-    """Resolve a job by integer id or exact title; 404 when unknown."""
-    if job_id.isdigit():
+    """Resolve a job by exact title or integer id; 404 when unknown.
+
+    Exact-title match is tried first (and for every input, not just
+    non-numeric ones) so an all-digit title such as "2026" is not
+    misinterpreted as an integer id — the dashboard filter only ever
+    sends titles (incident #124).
+    """
+    job = db.query(JobOpening).filter(JobOpening.title == job_id).first()
+    if job is None and job_id.isdigit():
         job = db.query(JobOpening).filter(JobOpening.id == int(job_id)).first()
-    else:
-        job = db.query(JobOpening).filter(JobOpening.title == job_id).first()
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found.")
     return job
