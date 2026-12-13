@@ -158,7 +158,7 @@ flowchart TD
 | Location | What it stores | How it's accessed |
 |----------|---------------|-------------------|
 | `backend/hireiq.db` | All persistent application data | SQLAlchemy `SessionLocal` (dependency-injected per request) |
-| `backend/uploads/resumes/` | Uploaded resume files (UUID-named PDF/DOCX) | Direct filesystem read/write in `app/routers/resumes.py` |
+| `backend/uploads/resumes/` | Uploaded resume files (UUID-named PDF/DOCX/TXT) | Direct filesystem read/write in `app/routers/resumes.py` |
 | `backend/.env` | Runtime configuration values | `python-dotenv` → `os.getenv()` |
 
 #### SQLite Models (M2)
