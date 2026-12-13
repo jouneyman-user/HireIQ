@@ -294,3 +294,45 @@ def test_invalid_date_returns_422():
     assert response.status_code == 422
 
 
+def test_numeric_title_is_matched_by_title_not_id():
+    """Regression for incident #124: an all-digit title like "2026" must be
+    resolved by exact-title match, not as an integer id."""
+    db = SessionLocal()
+    # Job titled "2026" with an id that is NOT 2026.
+    job = JobOpening(id=7, title="2026", status="open")
+    db.add(job)
+    # Decoy: a different job that does own id 2026; it must not shadow the title.
+    db.add(JobOpening(id=2026, title="Unrelated", status="open"))
+    db.add(
+        Candidate(id=1, full_name="Candidate One")
+    )
+    db.add(
+        Application(
+            id=1, candidate_id=1, job_id=7, stage="applied",
+            created_at=datetime(2026, 12, 8, 0, 0),
+        )
+    )
+    db.commit()
+    db.close()
+    app.dependency_overrides[metrics_module._now] = lambda: FIXTURE_NOW
+
+    response = client.get("/metrics/overview", params={"job_id": "2026"})
+    assert response.status_code == 200
+    data = response.json()
+    # Metrics must be scoped to the job titled "2026" (id 7), not id 2026.
+    assert data["active_candidates_count"] == 1
+    assert data["stages"] == [{"stage": "applied", "count": 1}]
+
+
+def test_numeric_id_without_all_digit_title_falls_back_to_id():
+    """A numeric id whose job has no all-digit title still resolves via id."""
+    db = SessionLocal()
+    db.add(JobOpening(id=2026, title="Unrelated", status="open"))
+    db.commit()
+    db.close()
+    app.dependency_overrides[metrics_module._now] = lambda: FIXTURE_NOW
+
+    response = client.get("/metrics/overview", params={"job_id": "2026"})
+    assert response.status_code == 200
+
+
