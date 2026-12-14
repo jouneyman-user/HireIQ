@@ -9,3 +9,4 @@
 
 ### Fixed
 - Metrics `job_id` filter now resolves an exact job title before falling back to the integer ID, so an all-digit title such as `"2026"` is no longer misinterpreted as a job ID (incident #124). (#126)
+- `POST /generate/` now trims each `key_skills` entry and drops blank or whitespace-only ones, and rejects a list that has no real skills left with a `422` before the Claude AI call is made (incident #135). (#137)
