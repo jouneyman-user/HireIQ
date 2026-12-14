@@ -2,7 +2,7 @@
 import logging
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from app.services.claude_service import ClaudeServiceError, generate_interview_questions
 
@@ -18,6 +18,14 @@ class GenerateRequest(BaseModel):
     job_title: str
     seniority_level: str
     key_skills: list[str]
+
+    @field_validator("key_skills")
+    @classmethod
+    def validate_key_skills(cls, v: list[str]) -> list[str]:
+        cleaned = [s.strip() for s in v if s.strip()]
+        if not cleaned:
+            raise ValueError("key_skills must contain at least one entry.")
+        return cleaned
 
 
 class Question(BaseModel):
