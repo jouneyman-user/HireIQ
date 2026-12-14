@@ -81,10 +81,13 @@ async def upload_resume(
     extraction_warning = None
     try:
         text = extract_text(contents, file.content_type)
-        if text:
+        if text.strip():
             extracted_text = text
         else:
-            extraction_warning = "PDF contains no extractable text (is it a scan?)"
+            if file.content_type == "application/pdf":
+                extraction_warning = "PDF contains no extractable text (is it a scan?)"
+            else:
+                extraction_warning = "TXT file contains no text (only whitespace?)"
     except ResumeParseError as exc:
         extraction_warning = str(exc)
 
