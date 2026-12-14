@@ -229,6 +229,10 @@ def get_metrics_overview(
     now: Annotated[datetime | None, Depends(_now)] = None,
 ) -> dict:
     """Dashboard metrics; optional job_id (int id or exact title) and from/to filters."""
+    if date_from is not None and date_to is not None and date_from > date_to:
+        raise HTTPException(
+            status_code=422, detail="from must be on or before to"
+        )
     resolved_job = _resolve_job(db, job_id) if job_id else None
     scoped_job_id = resolved_job.id if resolved_job else None
     return {
