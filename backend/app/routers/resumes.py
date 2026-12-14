@@ -2,7 +2,7 @@ import os
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
@@ -108,8 +108,14 @@ async def upload_resume(
 
 
 @router.get("/")
-def list_resumes(db: Session = Depends(get_db)):
-    resumes = db.query(Resume).order_by(Resume.uploaded_at.desc()).all()
+def list_resumes(
+    limit: int | None = Query(None, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    query = db.query(Resume).order_by(Resume.uploaded_at.desc())
+    if limit is not None:
+        query = query.limit(limit)
+    resumes = query.all()
     return [_to_dict(resume) for resume in resumes]
 
 
