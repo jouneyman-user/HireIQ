@@ -9,3 +9,4 @@
 
 ### Fixed
 - Metrics `job_id` filter now resolves an exact job title before falling back to the integer ID, so an all-digit title such as `"2026"` is no longer misinterpreted as a job ID (incident #124). (#126)
+- A TXT resume containing only whitespace (spaces, blank lines, tabs) is now treated as having no text: the upload still succeeds (201) but reports `text_length: 0` with an `extraction_warning` (`"TXT file contains no text (only whitespace?)"`), matching the scanned-PDF behaviour. The PDF warning message is unchanged. (#134)
