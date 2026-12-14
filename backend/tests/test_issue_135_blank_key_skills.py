@@ -46,3 +46,23 @@ def test_issue_135_blank_only_key_skills_returns_422(mock_gen):
     assert response.status_code == 422, (
         f"Expected 422 for blank-only key_skills, got {response.status_code}"
     )
+
+@patch("app.routers.generate.generate_interview_questions", return_value=_SAMPLE_QUESTIONS)
+def test_issue_135_single_blank_key_skill_returns_422(mock_gen):
+    """A single whitespace-only entry must also be rejected."""
+    payload = _valid_payload()
+    payload["key_skills"] = ["  "]
+    response = client.post("/generate/", json=payload)
+    mock_gen.assert_not_called()
+    assert response.status_code == 422
+
+
+@patch("app.routers.generate.generate_interview_questions", return_value=_SAMPLE_QUESTIONS)
+def test_issue_135_mixed_blank_and_valid_skills_passes_trimmed(mock_gen):
+    """Blank entries are dropped; remaining skills are trimmed before the AI call."""
+    payload = _valid_payload()
+    payload["key_skills"] = [" Python ", "   ", "FastAPI"]
+    response = client.post("/generate/", json=payload)
+    assert response.status_code == 200
+    mock_gen.assert_called_once()
+    assert mock_gen.call_args.kwargs["key_skills"] == ["Python", "FastAPI"]
