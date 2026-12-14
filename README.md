@@ -162,7 +162,7 @@ curl http://localhost:8000/health
 
 ### `POST /resumes/`
 
-Upload a candidate resume (PDF or DOCX, ≤ 10 MB, non-empty). Stores the file and persists metadata to SQLite.
+Upload a candidate resume (PDF or DOCX, ≤ 10 MB, non-empty). Stores the file and persists metadata to SQLite. Text is extracted where possible and only its length is reported: a scanned PDF (or a TXT file containing only whitespace) still uploads with `201`, but reports `text_length: 0` and an `extraction_warning` in the response (e.g. `"PDF contains no extractable text (is it a scan?)"` / `"TXT file contains no text (only whitespace?)"`).
 
 **Request** — `multipart/form-data`
 
