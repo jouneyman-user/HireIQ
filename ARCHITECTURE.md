@@ -50,7 +50,7 @@ HireIQ/
 │   │   │   └── resume.py       # Resume SQLAlchemy model (M2)
 │   │   └── routers/            # Route handlers — one file per feature domain
 │   │       ├── health.py       # GET /health → {"status":"ok","timestamp":"<ISO-8601>"}
-│   │       ├── resumes.py      # POST /resumes/, GET /resumes/, GET /resumes/{id} (M2)
+│   │       ├── resumes.py      # POST /resumes/, GET /resumes/ (optional ?limit), GET /resumes/{id} (M2)
 │   │       └── metrics.py      # GET /metrics/overview — read-only dashboard metrics (#114)
 │   ├── migrations/             # Idempotent database migration scripts
 │   │   └── init_db.py          # Base.metadata.create_all(engine) + makedirs uploads/ — safe to re-run

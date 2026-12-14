@@ -1,5 +1,10 @@
 # Changelog
 
+## Week of 2026-12-20 (2026-12-14 to 2026-12-20)
+
+### Added
+- `GET /resumes/` accepts an optional `limit` query parameter (integer, 1–100 inclusive) that returns only the N most recently uploaded resumes, newest first. Without `limit`, behaviour is unchanged; out-of-range or non-numeric values return `422`. (#146)
+
 ## Week of 2026-12-13 (2026-12-06 to 2026-12-13)
 
 ### Added

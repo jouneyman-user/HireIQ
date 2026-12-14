@@ -204,10 +204,17 @@ curl -F "candidate_name=Alice Smith" \
 
 List all uploaded resumes, ordered newest-first.
 
+**Request** — query parameters (all optional)
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `limit` | `integer` | Return only the N most recently uploaded resumes (newest first). Must be between 1 and 100 inclusive; any other value (`0`, `-1`, `101`, or non-numeric) returns `422`. When omitted, all resumes are returned. |
+
 **Response** — HTTP 200 — array of Resume objects (same shape as the `POST /resumes/` response, without `extraction_warning`)
 
 ```bash
 curl http://localhost:8000/resumes/
+curl "http://localhost:8000/resumes/?limit=5"
 ```
 
 ---
