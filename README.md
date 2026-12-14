@@ -170,7 +170,7 @@ Upload a candidate resume (PDF or DOCX, ≤ 10 MB, non-empty). Stores the file a
 |-------|------|----------|-------------|
 | `candidate_name` | `string` | ✅ | Full name of the candidate |
 | `candidate_email` | `string` | ✅ | Email address of the candidate |
-| `file` | `file` | ✅ | PDF (`application/pdf`) or DOCX file |
+| `file` | `file` | ✅ | PDF (`application/pdf`), DOCX or plain-text (`text/plain`) file |
 
 **Response** — HTTP 201
 
@@ -418,7 +418,7 @@ Complete the author checklist in [`CODE_REVIEW.md`](./CODE_REVIEW.md) before req
 | Milestone | Description | Status |
 |-----------|-------------|--------|
 | **M1** | Foundation scaffold — FastAPI + SQLite + React monorepo | ✅ Complete |
-| **M2** | Resume upload — PDF/DOCX upload, local storage, metadata list | ✅ Complete |
+| **M2** | Resume upload — PDF/DOCX/TXT upload, local storage, metadata list | ✅ Complete |
 | M3+ | Authentication, AI parsing, production infra, Alembic migrations, CI/CD | Planned |
 
 ---
