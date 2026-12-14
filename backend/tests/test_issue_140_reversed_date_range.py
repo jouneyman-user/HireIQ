@@ -8,7 +8,7 @@ to") when ``from`` is later than ``to``.
 """
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session  # noqa: F401
 
 from app.database import Base, engine
 from app.main import app
