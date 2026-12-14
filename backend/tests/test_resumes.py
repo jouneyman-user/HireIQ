@@ -207,3 +207,56 @@ def test_get_resume_404():
     """GET /resumes/{id} with a non-existent ID should return HTTP 404."""
     response = client.get("/resumes/99999")
     assert response.status_code == 404
+
+
+# --- #145: optional limit query parameter on GET /resumes/ ---
+
+
+def test_list_without_limit_returns_all():
+    """GET /resumes/ without limit should return every uploaded resume."""
+    for name in ("Alice", "Bob", "Carol"):
+        client.post(
+            "/resumes/",
+            data={"candidate_name": name, "candidate_email": f"{name.lower()}@test.com"},
+            files=[_txt_file()],
+        )
+    response = client.get("/resumes/")
+    assert response.status_code == 200
+    assert len(response.json()) == 3
+
+
+def test_list_with_valid_limit_returns_newest_first():
+    """GET /resumes/?limit=2 should return only the 2 newest resumes."""
+    for name in ("Alice", "Bob", "Carol"):
+        client.post(
+            "/resumes/",
+            data={"candidate_name": name, "candidate_email": f"{name.lower()}@test.com"},
+            files=[_txt_file()],
+        )
+    response = client.get("/resumes/?limit=2")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 2
+    # Newest first — Carol was uploaded last
+    assert data[0]["candidate_name"] == "Carol"
+    assert data[1]["candidate_name"] == "Bob"
+
+
+def test_list_limit_larger_than_count_returns_all():
+    """A limit above the number of resumes should return all resumes."""
+    for name in ("Alice", "Bob"):
+        client.post(
+            "/resumes/",
+            data={"candidate_name": name, "candidate_email": f"{name.lower()}@test.com"},
+            files=[_txt_file()],
+        )
+    response = client.get("/resumes/?limit=10")
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+
+@pytest.mark.parametrize("bad_limit", ["0", "-1", "101", "abc"])
+def test_list_invalid_limit_returns_422(bad_limit):
+    """GET /resumes/ with an out-of-range or non-numeric limit should 422."""
+    response = client.get(f"/resumes/?limit={bad_limit}")
+    assert response.status_code == 422
