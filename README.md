@@ -280,6 +280,38 @@ curl "http://localhost:8000/metrics/overview?job_id=Senior%20Engineer&from=2026-
 
 ---
 
+### `GET /version`
+
+Returns the API name and version, read from the FastAPI app object at request time (issue #150).
+
+**Request**
+
+```
+GET /version
+```
+
+**Response** — HTTP 200
+
+```json
+{
+  "name": "HireIQ API",
+  "version": "0.1.0"
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `name` | `string` | The FastAPI app's `title` |
+| `version` | `string` | The FastAPI app's `version` |
+
+**Example:**
+
+```bash
+curl http://localhost:8000/version
+```
+
+---
+
 ## Project Structure
 
 ```
@@ -421,30 +453,6 @@ Complete the author checklist in [`CODE_REVIEW.md`](./CODE_REVIEW.md) before req
 |-----------|-------------|--------|
 | **M1** | Foundation scaffold — FastAPI + SQLite + React monorepo | ✅ Complete |
 | **M2** | Resume upload — PDF/DOCX/TXT upload, local storage, metadata list | ✅ Complete |
-| M3+ | Authentication, AI parsing, production infra, Alembic migrations, CI/CD | Planned |
-
----
-
-*HireIQ — Milestone 2 · 2026*
-e | Description | Status |
-|-----------|-------------|--------|
-| **M1** | Foundation scaffold — FastAPI + SQLite + React monorepo | ✅ Complete |
-| **M2** | Resume upload — PDF/DOCX upload, local storage, metadata list | ✅ Complete |
-| M3+ | Authentication, AI parsing, production infra, Alembic migrations, CI/CD | Planned |
-
----
-
-*HireIQ — Milestone 2 · 2026*
-pload, local storage, metadata list | ✅ Complete |
-| M3+ | Authentication, AI parsing, production infra, Alembic migrations, CI/CD | Planned |
-
----
-
-*HireIQ — Milestone 2 · 2026*
-e | Description | Status |
-|-----------|-------------|--------|
-| **M1** | Foundation scaffold — FastAPI + SQLite + React monorepo | ✅ Complete |
-| **M2** | Resume upload — PDF/DOCX upload, local storage, metadata list | ✅ Complete |
 | M3+ | Authentication, AI parsing, production infra, Alembic migrations, CI/CD | Planned |
 
 ---
