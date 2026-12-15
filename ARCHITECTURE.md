@@ -43,7 +43,8 @@ HireIQ/
 ├── backend/                    # FastAPI application root (Python package boundary)
 │   ├── app/                    # Main Python package
 │   │   ├── __init__.py         # Package marker
-│   │   ├── main.py             # App factory: creates FastAPI instance, registers CORS + routers
+│   │   ├── main.py             # App factory: creates FastAPI instance, registers middleware + routers
+│   │   ├── middleware.py       # RequestIDMiddleware — echoes or generates X-Request-ID on every response
 │   │   ├── database.py         # SQLAlchemy engine, SessionLocal factory, declarative Base
 │   │   ├── models/             # Domain model package — one file per entity
 │   │   │   ├── __init__.py     # Package marker
@@ -60,7 +61,8 @@ HireIQ/
 │   │   ├── __init__.py
 │   │   ├── test_health.py      # Tests for /health (M1)
 │   │   ├── test_resumes.py     # Tests for /resumes/ endpoints (M2)
-│   │   └── test_metrics.py     # Tests for /metrics/overview (#114)
+│   │   ├── test_metrics.py     # Tests for /metrics/overview (#114)
+│   │   └── test_request_id.py  # Tests for the X-Request-ID middleware (#152)
 │   ├── requirements.txt        # Python runtime dependencies (pinned with >=)
 │   └── .env.example            # Documents all env vars; committed to repo; never secrets
 │
@@ -119,6 +121,7 @@ flowchart LR
     Vite["Vite Dev Server\n:5173"]
     Proxy["Proxy middleware\n/api/* → :8000/*"]
     FastAPI["FastAPI\n:8000"]
+    ReqID["RequestIDMiddleware\nsets X-Request-ID header"]
     CORS["CORSMiddleware\nallow_origins=[localhost:5173]"]
     Router["health.router\nGET /health"]
     Handler["health_check()"]
@@ -126,10 +129,11 @@ flowchart LR
     Browser -->|"GET /api/health"| Vite
     Vite --> Proxy
     Proxy -->|"GET /health\n(strips /api prefix)"| FastAPI
-    FastAPI --> CORS
+    FastAPI --> ReqID
+    ReqID --> CORS
     CORS --> Router
     Router --> Handler
-    Handler -->|"200 OK\n{status, timestamp}"| Browser
+    Handler -->|"200 OK\n{status, timestamp}\n+ X-Request-ID header"| Browser
 ```
 
 > **Key:** The Vite proxy rewrites `/api/foo` → `/foo`. FastAPI routes are always defined without the `/api` prefix. This is why the health endpoint is `GET /health`, not `GET /api/health` in FastAPI code.
@@ -195,7 +199,8 @@ FastAPI instance is created inside the module (not globally exported from a rout
 ```python
 # app/main.py — app factory
 app = FastAPI(title="HireIQ API", version="0.1.0")
-app.add_middleware(CORSMiddleware, ...)
+app.add_middleware(CORSMiddleware, ..., expose_headers=["X-Request-ID"])
+app.add_middleware(RequestIDMiddleware)
 app.include_router(health.router)
 ```
 
