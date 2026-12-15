@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.middleware import RequestIDMiddleware
+from app.middleware import REQUEST_ID_HEADER, RequestIDMiddleware
 from app.models import (  # noqa: F401 — registers models with Base
     application,
     candidate,
@@ -20,7 +20,7 @@ app.add_middleware(
     allow_origins=["http://localhost:5173"],
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["X-Request-ID"],
+    expose_headers=[REQUEST_ID_HEADER],
 )
 app.add_middleware(RequestIDMiddleware)
 
