@@ -49,7 +49,7 @@ HireIQ/
 │   │   │   ├── __init__.py     # Package marker
 │   │   │   └── resume.py       # Resume SQLAlchemy model (M2)
 │   │   └── routers/            # Route handlers — one file per feature domain
-│   │       ├── health.py       # GET /health → {"status":"ok","timestamp":"<ISO-8601>"}
+│   │       ├── health.py       # GET /health → {"status":"ok","timestamp":"<ISO-8601>","uptime_seconds":<int>}
 │   │       ├── resumes.py      # POST /resumes/, GET /resumes/, GET /resumes/{id} (M2)
 │   │       └── metrics.py      # GET /metrics/overview — read-only dashboard metrics (#114)
 │   ├── migrations/             # Idempotent database migration scripts
@@ -305,6 +305,12 @@ See [`AGENTS.md`](./AGENTS.md) for the AI agent onboarding guide.
 ---
 
 *Last updated: 2026-05-14 — M2 resume upload.*
+) for the AI agent onboarding guide.
+
+---
+
+*Last updated: 2026-05-14 — M2 resume upload.*
+d.*
 ) for the AI agent onboarding guide.
 
 ---

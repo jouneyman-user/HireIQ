@@ -137,7 +137,8 @@ GET /health
 ```json
 {
   "status": "ok",
-  "timestamp": "2026-05-14T12:00:00.000000+00:00"
+  "timestamp": "2026-05-14T12:00:00.000000+00:00",
+  "uptime_seconds": 3600
 }
 ```
 
@@ -145,6 +146,7 @@ GET /health
 |-------|------|-------------|
 | `status` | `string` | Always `"ok"` when the service is healthy |
 | `timestamp` | `string` | ISO-8601 UTC timestamp of the response |
+| `uptime_seconds` | `integer` | Whole seconds since the app module was imported (monotonic clock); always non-negative |
 
 **From the browser / Vite proxy:**
 

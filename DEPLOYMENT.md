@@ -193,7 +193,7 @@ At M1, SQLite is the only database and there is no Alembic. To rollback:
 ```bash
 # Verify backend is running
 curl http://localhost:8000/health
-# Expected: {"status":"ok","timestamp":"2026-05-13T...Z"}
+# Expected: {"status":"ok","timestamp":"2026-05-13T...Z","uptime_seconds":<int>}
 
 # Verify frontend is running
 open http://localhost:5173
