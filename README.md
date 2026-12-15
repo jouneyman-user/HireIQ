@@ -293,13 +293,15 @@ HireIQ/
 │   │   └── routers/
 │   │       ├── health.py       # GET /health
 │   │       ├── resumes.py      # POST/GET /resumes/ + GET /resumes/{id}
-│   │       └── metrics.py      # GET /metrics/overview
+│   │       ├── metrics.py      # GET /metrics/overview
+│   │       └── version.py      # GET /version
 │   ├── migrations/
 │   │   └── init_db.py          # Idempotent DB initialisation + creates uploads/
 │   ├── uploads/                # Gitignored — created automatically by `make migrate`
 │   │   └── resumes/            # UUID-named PDF/DOCX files
 │   ├── tests/
 │   │   ├── test_health.py
+│   │   ├── test_version.py
 │   │   ├── test_resumes.py
 │   │   └── test_metrics.py
 │   ├── requirements.txt
@@ -419,6 +421,21 @@ Complete the author checklist in [`CODE_REVIEW.md`](./CODE_REVIEW.md) before req
 |-----------|-------------|--------|
 | **M1** | Foundation scaffold — FastAPI + SQLite + React monorepo | ✅ Complete |
 | **M2** | Resume upload — PDF/DOCX/TXT upload, local storage, metadata list | ✅ Complete |
+| M3+ | Authentication, AI parsing, production infra, Alembic migrations, CI/CD | Planned |
+
+---
+
+*HireIQ — Milestone 2 · 2026*
+e | Description | Status |
+|-----------|-------------|--------|
+| **M1** | Foundation scaffold — FastAPI + SQLite + React monorepo | ✅ Complete |
+| **M2** | Resume upload — PDF/DOCX upload, local storage, metadata list | ✅ Complete |
+| M3+ | Authentication, AI parsing, production infra, Alembic migrations, CI/CD | Planned |
+
+---
+
+*HireIQ — Milestone 2 · 2026*
+pload, local storage, metadata list | ✅ Complete |
 | M3+ | Authentication, AI parsing, production infra, Alembic migrations, CI/CD | Planned |
 
 ---
