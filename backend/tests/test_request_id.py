@@ -1,6 +1,7 @@
 """Tests for the X-Request-ID middleware."""
 import uuid
 
+from fastapi import Request
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -20,6 +21,23 @@ def test_valid_incoming_request_id_is_echoed():
     """A valid client-supplied X-Request-ID should be reused on the response."""
     response = client.get("/health", headers={"X-Request-ID": "abc-123"})
     assert response.headers["X-Request-ID"] == "abc-123"
+
+
+def test_handler_can_read_request_id_from_state():
+    """A route handler should see request.state.request_id matching the response header."""
+    seen = {}
+
+    @app.get("/_test_request_id")
+    def _read_request_id(request: Request):
+        seen["id"] = request.state.request_id
+        return {"ok": True}
+
+    try:
+        response = client.get("/_test_request_id", headers={"X-Request-ID": "abc-123"})
+        assert response.status_code == 200
+        assert seen["id"] == response.headers["X-Request-ID"] == "abc-123"
+    finally:
+        app.router.routes = [r for r in app.router.routes if getattr(r, "path", None) != "/_test_request_id"]
 
 
 def test_invalid_incoming_request_id_yields_fresh_uuid():
