@@ -204,6 +204,8 @@ app.add_middleware(RequestIDMiddleware)
 app.include_router(health.router)
 ```
 
+`RequestIDMiddleware` also stores the id on `request.state.request_id`, so route handlers can read the same value that is set on the response `X-Request-ID` header.
+
 New domains add a new router file in `app/routers/` and one `include_router` call here. Route files never create their own `FastAPI()` instance.
 
 ### Router-per-domain (`app/routers/`)

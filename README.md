@@ -122,7 +122,7 @@ npm run dev
 
 ## API Reference
 
-> **Common response header:** every API response carries an `X-Request-ID` header. A valid client-supplied `X-Request-ID` (matching `^[A-Za-z0-9_-]{1,128}$`) is echoed back; otherwise a fresh UUID4 is generated.
+> **Common response header:** every API response carries an `X-Request-ID` header. A valid client-supplied `X-Request-ID` (matching `^[A-Za-z0-9_-]{1,128}$`) is echoed back; otherwise a fresh UUID4 is generated. Route handlers can read the same value from `request.state.request_id`.
 
 ### `GET /health`
 
