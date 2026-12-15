@@ -333,9 +333,9 @@ HireIQ/
 │   │   └── resumes/            # UUID-named PDF/DOCX files
 │   ├── tests/
 │   │   ├── test_health.py
-│   │   ├── test_version.py
 │   │   ├── test_resumes.py
-│   │   └── test_metrics.py
+│   │   ├── test_metrics.py
+│   │   └── test_version.py     # Tests for GET /version (#150)
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/                   # React + TypeScript + Vite
