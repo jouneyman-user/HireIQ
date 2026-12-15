@@ -10,7 +10,7 @@ from app.models import (  # noqa: F401 — registers models with Base
     scorecard,
     stage_change,
 )
-from app.routers import generate, health, metrics, resumes
+from app.routers import generate, health, metrics, resumes, version
 
 app = FastAPI(title="HireIQ API", version="0.1.0")
 
@@ -25,3 +25,4 @@ app.include_router(health.router)
 app.include_router(resumes.router)
 app.include_router(generate.router)
 app.include_router(metrics.router)
+app.include_router(version.router)
