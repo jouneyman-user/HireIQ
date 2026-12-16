@@ -27,7 +27,9 @@ export function ResumeList({ resumes }: { resumes: Resume[] }) {
         {resumes.map((r) => (
           <tr key={r.id}>
             <td style={{ padding: '6px 8px' }}>{r.candidate_name}</td>
-            <td style={{ padding: '6px 8px' }}>{r.candidate_email}</td>
+            <td style={{ padding: '6px 8px' }}>
+              <a href={`mailto:${r.candidate_email}`}>{r.candidate_email}</a>
+            </td>
             <td style={{ padding: '6px 8px' }}>{r.original_filename}</td>
             <td style={{ padding: '6px 8px' }}>{(r.file_size_bytes / 1024).toFixed(1)} KB</td>
             <td style={{ padding: '6px 8px' }}>{new Date(r.uploaded_at).toLocaleString()}</td>
