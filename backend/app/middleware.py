@@ -21,3 +21,13 @@ class RequestIDMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
         response.headers[REQUEST_ID_HEADER] = request_id
         return response
+
+
+class NoStoreCacheControlMiddleware(BaseHTTPMiddleware):
+    """Set Cache-Control: no-store on responses unless the route already set its own value."""
+
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        if "Cache-Control" not in response.headers:
+            response.headers["Cache-Control"] = "no-store"
+        return response
