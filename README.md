@@ -122,6 +122,8 @@ npm run dev
 
 ## API Reference
 
+> **Common response header:** every API response carries an `X-Request-ID` header. A valid client-supplied `X-Request-ID` (matching `^[A-Za-z0-9_-]{1,128}$`) is echoed back; otherwise a fresh UUID4 is generated. Route handlers can read the same value from `request.state.request_id`.
+
 ### `GET /health`
 
 Liveness probe. Returns HTTP 200 when the API is running.
@@ -286,7 +288,7 @@ curl "http://localhost:8000/metrics/overview?job_id=Senior%20Engineer&from=2026-
 HireIQ/
 ├── backend/                    # FastAPI application (Python)
 │   ├── app/
-│   │   ├── main.py             # App factory: FastAPI instance + CORS + routers
+│   │   ├── main.py             # App factory: FastAPI instance + middleware + routers
 │   │   ├── database.py         # SQLAlchemy engine, SessionLocal, Base
 │   │   ├── models/
 │   │   │   └── resume.py       # Resume SQLAlchemy model
@@ -301,7 +303,8 @@ HireIQ/
 │   ├── tests/
 │   │   ├── test_health.py
 │   │   ├── test_resumes.py
-│   │   └── test_metrics.py
+│   │   ├── test_metrics.py
+│   │   └── test_request_id.py
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/                   # React + TypeScript + Vite
