@@ -44,7 +44,7 @@ HireIQ/
 │   ├── app/                    # Main Python package
 │   │   ├── __init__.py         # Package marker
 │   │   ├── main.py             # App factory: creates FastAPI instance, registers middleware + routers
-│   │   ├── middleware.py       # RequestIDMiddleware — echoes or generates X-Request-ID on every response
+│   │   ├── middleware.py       # RequestIDMiddleware (X-Request-ID on every response) + NoStoreCacheControlMiddleware (Cache-Control: no-store on every response)
 │   │   ├── database.py         # SQLAlchemy engine, SessionLocal factory, declarative Base
 │   │   ├── models/             # Domain model package — one file per entity
 │   │   │   ├── __init__.py     # Package marker
