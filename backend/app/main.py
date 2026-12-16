@@ -27,7 +27,19 @@ app.add_middleware(
     expose_headers=[REQUEST_ID_HEADER],
 )
 app.add_middleware(RequestIDMiddleware)
-app.add_middleware(NoStoreCacheControlMiddleware)
+
+# Starlette always builds ServerErrorMiddleware as the outermost layer, so
+# wrapping it here keeps Cache-Control: no-store on 500 responses generated
+# from unhandled exceptions too (issue #155: "every response").
+_build_middleware_stack = app.build_middleware_stack
+
+
+def _build_middleware_stack_with_no_store():
+    return NoStoreCacheControlMiddleware(_build_middleware_stack())
+
+
+app.build_middleware_stack = _build_middleware_stack_with_no_store
+app.middleware_stack = None
 
 app.include_router(health.router)
 app.include_router(resumes.router)
