@@ -1,5 +1,7 @@
 # HireIQ
 
+_AI-assisted hiring, built with Journeyman._
+
 > A hiring intelligence platform that helps teams manage and augment recruitment workflows.
 > FastAPI · SQLite · React 18 · TypeScript · Vite · GNU Make
 
