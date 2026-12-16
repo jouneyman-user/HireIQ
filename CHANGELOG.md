@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Every API response now carries an `X-Request-ID` header for traceability: a valid client-supplied `X-Request-ID` (matching `^[A-Za-z0-9_-]{1,128}) is echoed back, otherwise a fresh UUID4 is generated. The middleware is applied outermost so the header is present on all responses, including errors, and CORS `expose_headers` makes it readable by the browser. Route handlers can read the same value from `request.state.request_id`. (#152)
+
 ## Week of 2026-12-13 (2026-12-06 to 2026-12-13)
 
 ### Added
