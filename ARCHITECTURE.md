@@ -62,7 +62,8 @@ HireIQ/
 │   │   ├── test_health.py      # Tests for /health (M1)
 │   │   ├── test_resumes.py     # Tests for /resumes/ endpoints (M2)
 │   │   ├── test_metrics.py     # Tests for /metrics/overview (#114)
-│   │   └── test_request_id.py  # Tests for the X-Request-ID middleware (#152)
+│   │   ├── test_request_id.py  # Tests for the X-Request-ID middleware (#152)
+│   │   └── test_cache_control.py # Tests for the Cache-Control: no-store middleware (#155)
 │   ├── requirements.txt        # Python runtime dependencies (pinned with >=)
 │   └── .env.example            # Documents all env vars; committed to repo; never secrets
 │
@@ -121,6 +122,7 @@ flowchart LR
     Vite["Vite Dev Server\n:5173"]
     Proxy["Proxy middleware\n/api/* → :8000/*"]
     FastAPI["FastAPI\n:8000"]
+    NoStore["NoStoreCacheControlMiddleware\nsets Cache-Control: no-store"]
     ReqID["RequestIDMiddleware\nsets X-Request-ID header"]
     CORS["CORSMiddleware\nallow_origins=[localhost:5173]"]
     Router["health.router\nGET /health"]
@@ -129,11 +131,12 @@ flowchart LR
     Browser -->|"GET /api/health"| Vite
     Vite --> Proxy
     Proxy -->|"GET /health\n(strips /api prefix)"| FastAPI
-    FastAPI --> ReqID
+    FastAPI --> NoStore
+    NoStore --> ReqID
     ReqID --> CORS
     CORS --> Router
     Router --> Handler
-    Handler -->|"200 OK\n{status, timestamp}\n+ X-Request-ID header"| Browser
+    Handler -->|"200 OK\n{status, timestamp}\n+ X-Request-ID header\n+ Cache-Control: no-store"| Browser
 ```
 
 > **Key:** The Vite proxy rewrites `/api/foo` → `/foo`. FastAPI routes are always defined without the `/api` prefix. This is why the health endpoint is `GET /health`, not `GET /api/health` in FastAPI code.
@@ -201,10 +204,13 @@ FastAPI instance is created inside the module (not globally exported from a rout
 app = FastAPI(title="HireIQ API", version="0.1.0")
 app.add_middleware(CORSMiddleware, ..., expose_headers=["X-Request-ID"])
 app.add_middleware(RequestIDMiddleware)
+app.build_middleware_stack = _build_middleware_stack_with_no_store  # wraps the stack (incl. ServerErrorMiddleware) with NoStoreCacheControlMiddleware
 app.include_router(health.router)
 ```
 
-`RequestIDMiddleware` also stores the id on `request.state.request_id`, so route handlers can read the same value that is set on the response `X-Request-ID` header.
+`RequestIDMiddleware` also stores the id on `scope["state"]["request_id"]`, so route handlers can read the same value that is set on the response `X-Request-ID` header.
+
+Both middlewares are pure ASGI middleware. `NoStoreCacheControlMiddleware` is not registered via `add_middleware`; instead it wraps the fully-built middleware stack (with Starlette's `ServerErrorMiddleware` outermost), so `Cache-Control: no-store` is set on every response — including 500s generated from unhandled exceptions — unless the route already set its own `Cache-Control` value, which is preserved.
 
 New domains add a new router file in `app/routers/` and one `include_router` call here. Route files never create their own `FastAPI()` instance.
 
@@ -308,11 +314,6 @@ No `.claude/` directory is present at M1. The following conventions apply when A
 - MCP server configuration goes in `.mcp.json`
 
 See [`AGENTS.md`](./AGENTS.md) for the AI agent onboarding guide.
-
----
-
-*Last updated: 2026-05-14 — M2 resume upload.*
-) for the AI agent onboarding guide.
 
 ---
 
