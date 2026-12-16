@@ -19,6 +19,16 @@ Open **http://localhost:5173** in your browser. That's it.
 
 ---
 
+## Useful commands
+
+| Command        | What it does                         |
+|----------------|--------------------------------------|
+| make install   | Install Python + Node dependencies   |
+| make migrate   | Initialise the SQLite database       |
+| make dev       | Start backend and frontend together  |
+
+---
+
 ## Prerequisites
 
 | Tool | Minimum version | How to install |
