@@ -122,6 +122,7 @@ flowchart LR
     Vite["Vite Dev Server\n:5173"]
     Proxy["Proxy middleware\n/api/* → :8000/*"]
     FastAPI["FastAPI\n:8000"]
+    NoStore["NoStoreCacheControlMiddleware\nsets Cache-Control: no-store"]
     ReqID["RequestIDMiddleware\nsets X-Request-ID header"]
     CORS["CORSMiddleware\nallow_origins=[localhost:5173]"]
     Router["health.router\nGET /health"]
@@ -203,13 +204,13 @@ FastAPI instance is created inside the module (not globally exported from a rout
 app = FastAPI(title="HireIQ API", version="0.1.0")
 app.add_middleware(CORSMiddleware, ..., expose_headers=["X-Request-ID"])
 app.add_middleware(RequestIDMiddleware)
-app.add_middleware(NoStoreCacheControlMiddleware)
+app.build_middleware_stack = _build_middleware_stack_with_no_store  # wraps the stack (incl. ServerErrorMiddleware) with NoStoreCacheControlMiddleware
 app.include_router(health.router)
 ```
 
-`RequestIDMiddleware` also stores the id on `request.state.request_id`, so route handlers can read the same value that is set on the response `X-Request-ID` header.
+`RequestIDMiddleware` also stores the id on `scope["state"]["request_id"]`, so route handlers can read the same value that is set on the response `X-Request-ID` header.
 
-`NoStoreCacheControlMiddleware` sets `Cache-Control: no-store` on every response unless the route already set its own `Cache-Control` value, which is preserved.
+Both middlewares are pure ASGI middleware. `NoStoreCacheControlMiddleware` is not registered via `add_middleware`; instead it wraps the fully-built middleware stack (with Starlette's `ServerErrorMiddleware` outermost), so `Cache-Control: no-store` is set on every response — including 500s generated from unhandled exceptions — unless the route already set its own `Cache-Control` value, which is preserved.
 
 New domains add a new router file in `app/routers/` and one `include_router` call here. Route files never create their own `FastAPI()` instance.
 
