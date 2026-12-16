@@ -124,6 +124,8 @@ npm run dev
 
 > **Common response header:** every API response carries an `X-Request-ID` header. A valid client-supplied `X-Request-ID` (matching `^[A-Za-z0-9_-]{1,128}$`) is echoed back; otherwise a fresh UUID4 is generated. Route handlers can read the same value from `request.state.request_id`.
 
+> **Common response header:** every API response carries `Cache-Control: no-store`, unless a route sets its own `Cache-Control` value, which is preserved.
+
 ### `GET /health`
 
 Liveness probe. Returns HTTP 200 when the API is running.
@@ -304,7 +306,8 @@ HireIQ/
 │   │   ├── test_health.py
 │   │   ├── test_resumes.py
 │   │   ├── test_metrics.py
-│   │   └── test_request_id.py
+│   │   ├── test_request_id.py
+│   │   └── test_cache_control.py
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/                   # React + TypeScript + Vite
